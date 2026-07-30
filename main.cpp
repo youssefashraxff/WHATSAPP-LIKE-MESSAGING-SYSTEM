@@ -186,9 +186,9 @@ public:
     vector<Message> searchMessages(string keyword) const {
         // TODO: Implement message search
 		vector<Message> foundMessages;
-        for (int i = 0; i < messages.size(); ++i) {
-            if (messages[i].getContent().find(keyword) != string::npos) {
-				foundMessages.push_back(messages[i]);
+        for(const Message& msg : messages) {
+            if(msg.getContent().find(keyword) != string::npos) {
+                foundMessages.push_back(msg);
             }
 		}
         return foundMessages;
