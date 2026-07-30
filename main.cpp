@@ -144,32 +144,74 @@ protected:
 public:
     Chat() {
         // TODO: Implement default constructor
+		chatName = "Unnamed Chat";
     }
     
     Chat(vector<string> users, string name) {
         // TODO: Implement parameterized constructor
+		participants = users;
+		chatName = name;
     }
     
     void addMessage(const Message& msg) {
         // TODO: Implement message addition
+		messages.push_back(msg);
     }
     
     bool deleteMessage(int index, const string& username) {
         // TODO: Implement message deletion
+        if (index >= 0 && index < messages.size()) {
+            if (messages[index].getSender() == username) {
+                messages.erase(messages.begin() + index);
+                return true;
+            }
+        }
         return false;
     }
     
     virtual void displayChat() const {
         // TODO: Implement chat display
+        cout << "Chat Name: " << chatName << endl;
+        cout << "Participants: ";
+        for (int i = 0; i < participants.size(); ++i) {
+            cout << participants[i] << " ";
+        }
+        cout << endl;
+        cout << "Messages: " << endl;
+        for (int i = 0; i < messages.size(); ++i) {
+            cout << "[" << messages[i].getTimestamp() << "] " << messages[i].getSender() << ": " << messages[i].getContent() << endl;
+        }
     }
     
     vector<Message> searchMessages(string keyword) const {
         // TODO: Implement message search
-        return {};
+		vector<Message> foundMessages;
+        for(const Message& msg : messages) {
+            if(msg.getContent().find(keyword) != string::npos) {
+                foundMessages.push_back(msg);
+            }
+		}
+        return foundMessages;
     }
     
     void exportToFile(const string& filename) const {
         // TODO: Implement export to file
+		fstream file(filename);
+        if (file.is_open()) {
+            file << "Chat Name: " << chatName << endl;
+            file << "Participants: ";
+            for (const string& participant : participants) {
+                file << participant << " ";
+            }
+            file << endl;
+            file << "Messages: " << endl;
+            for (const Message& message : messages) {
+                file << "[" << message.getTimestamp() << "] " << message.getSender() << ": " << message.getContent() << endl;
+            }
+            file.close();
+        } else {
+            cout << "Unable to open file " << filename << " for writing." << endl;
+		}
     }
 };
 
