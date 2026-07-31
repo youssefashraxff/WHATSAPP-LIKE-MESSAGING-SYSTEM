@@ -2,7 +2,6 @@
 #include <vector>
 #include <string>
 #include <ctime>
-#include <fstream>
 using namespace std;
 
 // ========================
@@ -25,8 +24,8 @@ public:
         updateLastSeen();
     }
 
-    User(string usernameee, string pwd, string phone) {
-        username = usernameee;
+    User(string uname, string pwd, string phone) {
+        username = uname;
         password = pwd;
         phoneNumber = phone;
         status = "Offline";
