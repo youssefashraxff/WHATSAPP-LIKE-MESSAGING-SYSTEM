@@ -2,7 +2,14 @@
 #include <vector>
 #include <string>
 #include <ctime>
+#include <fstream>
+#include <chrono>
+#include <sstream>
+#include <iomanip>
+#include <map>
 using namespace std;
+using namespace std::chrono;
+
 
 // ========================
 //       USER CLASS
@@ -91,56 +98,81 @@ private:
 
 public:
     Message() {
-        // TODO: Implement default constructor
+        sender = "";
+        content = "";
+        timestamp = "";
+        status = "";
+        replyTo = nullptr;
     }
 
-    Message(string sndr, string cntnt) {
-        // TODO: Implement parameterized constructor
-    }
+    Message(string sender, string content) {
+        this->sender = sender;
+        this->content = content;
+        this->status = "sent";
+        this->replyTo = nullptr;
+        setNowDateTime();
 
+    }
+    void setNowDateTime(){
+        auto now = system_clock::now();
+        time_t t = system_clock::to_time_t(now);
+        stringstream ss;
+        ss << put_time(localtime(&t), "%Y-%m-%d %H:%M:%S");
+        this->timestamp = ss.str();
+    }
+  
     string getContent() const {
-        // TODO: Implement getter
-        return "";
+        
+        return this->content;
     }
 
     string getSender() const {
-        // TODO: Implement getter
-        return "";
+        
+        return this->sender;
     }
 
     string getTimestamp() const {
-        // TODO: Implement getter
-        return "";
+        
+        return this->timestamp;
     }
 
     string getStatus() const {
-        // TODO: Implement getter
-        return "";
+        return this->status;
     }
 
     Message* getReplyTo() const {
-        // TODO: Implement getter
-        return nullptr;
+        
+        return this->replyTo;
     }
 
-    void setStatus(string newStatus) {
-        // TODO: Implement setter
+    void setStatus(string status) {
+        this->status = status;
     }
 
-    void setReplyTo(Message* msg) {
-        // TODO: Implement setter
+    void setReplyTo(Message* replyTo) {
+        this->replyTo = replyTo;
     }
 
     void updateTimestamp() {
-        // TODO: Implement timestamp update
+        setNowDateTime();
     }
 
     void display() const {
-        // TODO: Implement message display
+        cout << "[" << timestamp << "] " << sender << " (" << status << "): " << content << endl;
+        if (replyTo != nullptr) {
+            cout << "    -> replying to " << replyTo->sender << ": \"" << replyTo->content << "\"" << endl;
+        }
     }
 
     void addEmoji(string emojiCode) {
-        // TODO: Implement emoji support
+        static map<string, string> emojiMap = {
+            {":)", "\U0001F60A"},
+            {":(", "\U0001F61E"},
+            {":D", "\U0001F603"},
+            {"<3", "❤️"},
+            {":thumbsup:", "\U0001F44D"}
+        };
+        string emoji = emojiMap[emojiCode];
     }
 };
 
@@ -258,120 +290,39 @@ private:
     string description;
 
 public:
-    GroupChat(vector<string> users, string name, string creator) 
+    GroupChat(vector<string> users, string name, string creator) {
         // TODO: Implement constructor
-        : Chat(users, name)
-    {
-        if (!isParticipant(creator)) {
-            participants.push_back(creator);
-        }
-
-        admins.push_back(creator);
-        description = "";
-    
     }
 
     void addAdmin(string newAdmin) {
         // TODO: Implement add admin
-        if (!isParticipant(newAdmin))
-            return;
-
-        if (isAdmin(newAdmin))
-            return;
-
-        admins.push_back(newAdmin);
-    
     }
 
     bool removeParticipant(const string& admin, const string& userToRemove) {
         // TODO: Implement remove participant
-        if (!isAdmin(admin))
-    
-
         return false;
-        for (size_t i = 0; i < participants.size(); i++) {
-            if (participants[i] == userToRemove) {
-                participants.erase(participants.begin() + i);
-
-                for (size_t j = 0; j < admins.size(); j++) {
-                    if (admins[j] == userToRemove) {
-                        admins.erase(admins.begin() + j);
-                        break;
-                    }
-                }
-
-                return true;
-            }
-        }
-
     }
 
     bool isAdmin(string username) const {
         // TODO: Implement admin check
-             for (size_t i = 0; i < admins.size(); i++) {
-            if (admins[i] == username)
-                return true;
-        }
         return false;
     }
 
     bool isParticipant(string username) const {
         // TODO: Implement participant check
-         for (size_t i = 0; i < participants.size(); i++) {
-            if (participants[i] == username)
-                return true;
-        }
         return false;
     }
 
     void setDescription(string desc) {
         // TODO: Implement set description
-         description = desc;
     }
 
     void displayChat() const override {
         // TODO: Implement group chat display
-        cout << "===== " << chatName << " =====" << endl;
-
-        cout << "Description: " << description << endl;
-
-        cout << "Participants: ";
-        for (size_t i = 0; i < participants.size(); i++) {
-            cout << participants[i];
-            if (i != participants.size() - 1)
-                cout << ", ";
-        }
-        cout << endl;
-
-        cout << "Admins: ";
-        for (size_t i = 0; i < admins.size(); i++) {
-            cout << admins[i];
-            if (i != admins.size() - 1)
-                cout << ", ";
-        }
-        cout << endl << endl;
-
-        cout << "Messages:" << endl;
-
-        if (messages.empty()) {
-            cout << "No messages yet." << endl;
-        } else {
-            for (size_t i = 0; i < messages.size(); i++) {
-                messages[i].display();
-            }
-        }
-
-        cout << "==========================" << endl;
     }
 
     void sendJoinRequest(const string& username) {
         // TODO: Implement join request
-         if (isParticipant(username)) {
-            cout << username << " is already a participant." << endl;
-            return;
-        }
-
-        cout << username << " requested to join the group." << endl;
     }
 };
 
