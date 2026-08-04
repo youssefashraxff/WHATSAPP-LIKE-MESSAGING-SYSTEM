@@ -240,7 +240,7 @@ public:
 
     void exportToFile(const string& filename) const {
         // TODO: Implement export to file
-		fstream file(filename);
+		ofstream file(filename);
         if (file.is_open()) {
             file << "Chat Name: " << chatName << endl;
             file << "Participants: ";
